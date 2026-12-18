@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NNAAP skills trainer</title>
-<meta name="claude:search" content="An interactive study tool for memorizing the 23 nurse aide (CNA) skills test procedures step by step. Pick a skill, then read it, quiz yourself on what comes next, put shuffled steps back in order, or pick out the critical steps. Flashcard and drill style, with blue header and coral highlights for critical steps.">
+<title>CNA test prep</title>
+<meta name="claude:search" content="A study site for the California nurse aide (CNA) exam with two parts: a skills trainer for memorizing the 23 NNAAP skill steps, and a multiple-choice written practice exam. Switch between them with tabs at the top. Flashcards, ordering drills, timed exam, and score breakdowns by topic.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -12,14 +12,30 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:3px solid var(--crit);outline-offset:2px}
 .wrap{max-width:860px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+:root{--acc:#e4572e;--accbg:light-dark(#fdebe5,#3a1c14);--badbg:light-dark(#fbe4e0,#3a1410)}
+.app{background:var(--deep);color:#fff;padding:14px 0 6px}
+.app .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.app h1{font-size:clamp(22px,5vw,36px);font-weight:800}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#ffffff14;border-radius:14px;padding:4px;flex:1 1 280px;max-width:420px}
+.sw a{min-height:44px;display:grid;place-items:center;border-radius:10px;color:#dbe7f5;font-weight:700;font-size:15px;text-decoration:none}
+.sw a[aria-current=page]{background:#fff;color:var(--deep)}
+.sw a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
 </head>
 <body>
+<header class="app"><div class="wrap">
+ <h1>CNA test prep</h1>
+ <nav class="sw" aria-label="Section"><a href="#skills" id="go-skills">Skills trainer</a><a href="#exam" id="go-exam">Written exam</a></nav>
+</div></header>
+
+<section id="v-skills">
 <style>
 header{background:var(--deep);color:#fff;padding:16px 0 4px}
 header h1{font-size:clamp(22px,5vw,40px);font-weight:800}
@@ -36,10 +52,6 @@ header p{margin:4px 0 0;color:#c9daee;font-size:15px}
 .tabs button[aria-selected=true]{background:#fff;color:var(--deep)}
 @media(max-width:600px){header p{display:none}}
 </style>
-<header><div class="wrap">
-  <h1>NNAAP skills trainer</h1>
-  <p>Southern California 2023 listing · 23 skills · critical steps in coral</p>
-</div></header>
 <div class="nav"><div class="wrap">
   <nav class="chips" id="chips" aria-label="Choose a skill"></nav>
   <div class="tabs" role="tablist" id="tabs"></div>
@@ -86,13 +98,120 @@ ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .pool{display:grid;gap:8px;margin-top:16px}
 .label{font-weight:700;font-size:15px;color:var(--mute);margin:18px 0 8px}
 .score{font-family:Archivo,sans-serif;font-weight:800;font-size:44px;color:var(--blue)}
-.done{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;margin:14px 0}
+.sdone{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;margin:14px 0}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:22px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
 @media(max-width:600px){body{font-size:16px}.step{grid-template-columns:30px 1fr;gap:8px;padding:10px 12px;border-radius:12px}.step .n{width:28px;height:28px;font-size:14px}.flash{padding:18px;min-height:0}.flash .q{font-size:20px}.flash .a{font-size:17px}.score{font-size:38px}}
 </style>
 <main class="wrap" id="main" aria-live="polite"></main>
+</section>
 
+<section id="v-exam" hidden>
+<style>
+.xh{background:var(--deep);color:#fff;padding:18px 0 16px}
+.xh h1{font-size:clamp(24px,5.4vw,40px);font-weight:800}
+.xh p{margin:4px 0 0;color:#c9daee;font-size:15px}
+.top{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:10px 0;box-shadow:0 6px 14px #0003}
+.top .wrap{display:flex;align-items:center;gap:12px}
+.top .prog{flex:1;height:8px;background:#ffffff26;border-radius:5px;overflow:hidden}
+.top .prog i{display:block;height:100%;background:#fff;transition:width .25s}
+.top b{font-size:15px;white-space:nowrap}
+.top button{color:#dbe7f5;font-weight:700;font-size:15px;min-height:40px;padding:0 4px}
+</style>
+<div class="top" id="top" hidden><div class="wrap">
+ <button id="quit" aria-label="Back to menu">✕ Menu</button>
+ <div class="prog"><i id="pbar"></i></div>
+ <b id="pnum"></b><b id="timer"></b>
+</div></div>
+
+<style>
+#xmain{padding-top:22px;padding-bottom:40px}
+.lead{color:var(--mute);margin:0 0 18px}
+.modes{display:grid;gap:12px}
+.mode{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;text-align:start;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;width:100%}
+.mode:hover{border-color:var(--blue)}
+.mode .ic{width:56px;height:56px;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center;font-family:Archivo,sans-serif;font-weight:800;font-size:20px}
+.mode h3{font-size:19px}
+.mode p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px}
+select{background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:48px;padding:0 12px;font-size:16px;flex:1 1 220px}
+.toggle{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
+.toggle input{width:22px;height:22px;accent-color:var(--blue)}
+.outline{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin-top:22px}
+.outline h3{font-size:17px;margin-bottom:10px}
+.orow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.orow .b{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.orow .b i{display:block;height:100%;background:var(--blue)}
+.orow span:last-child{text-align:end;color:var(--mute)}
+.resume{background:var(--accbg);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.resume p{margin:0;flex:1 1 200px;font-size:15px}
+.small{font-size:13px;color:var(--mute);margin-top:18px}
+</style>
+<style>
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px}
+.qmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:10px}
+.qmeta .cat{font-weight:700;color:var(--blue)}
+:root[data-theme=dark] .qmeta .cat{color:#8fc1ff}
+.q{font-size:20px;font-weight:700;line-height:1.35;margin:0 0 16px}
+.ans{display:grid;gap:10px}
+.ans button{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;text-align:start;width:100%;min-height:56px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+.ans button .l{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--card)}
+.ans button[aria-pressed=true]{border-color:var(--blue)}
+.ans button[aria-pressed=true] .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.ans button.right{border-color:var(--ok);background:var(--okbg)}
+.ans button.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.ans button.wrong{border-color:var(--bad);background:var(--badbg)}
+.ans button.wrong .l{background:var(--bad);border-color:var(--bad);color:#fff}
+.ans button:disabled{cursor:default}
+.why{margin-top:14px;padding:14px;border-radius:12px;background:var(--bg);font-size:16px}
+.why b{display:block;margin-bottom:2px}
+.src{font-size:13px;color:var(--mute);margin-top:12px}
+.act{position:sticky;bottom:0;z-index:4;display:flex;gap:8px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);margin-top:6px}
+.act .btn{flex:1}
+.btn{min-height:48px;padding:10px 18px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.flag{font-size:14px;font-weight:700;color:var(--mute);min-height:40px;padding:0 2px}
+.flag[aria-pressed=true]{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin-top:18px}
+.grid button{height:42px;border-radius:10px;background:var(--card);border:2px solid var(--line);font-size:14px;font-weight:700}
+.grid button.done{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid button.cur{outline:3px solid var(--acc);outline-offset:1px}
+.grid button.fl{border-color:var(--acc)}
+.grid button.r{background:var(--ok);border-color:var(--ok);color:#fff}
+.grid button.w{background:var(--bad);border-color:var(--bad);color:#fff}
+@media(max-width:600px){body{font-size:16px}.qcard{padding:16px;border-radius:16px}.q{font-size:18px}.orow{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.6em}}
+</style>
+<style>
+.res{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px}
+.ring{--p:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring span{width:92px;height:92px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-family:Archivo,sans-serif;font-weight:800;font-size:30px}
+.res h2{font-size:clamp(22px,4.6vw,30px)}
+.res p{margin:6px 0 0;color:var(--mute)}
+.sec{margin-top:26px}
+.sec h3{font-size:19px;margin-bottom:10px}
+.miss{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.miss .mq{font-weight:700;margin-bottom:6px}
+.miss .y{color:var(--bad);font-size:15px}
+.miss .c{color:var(--ok);font-size:15px;font-weight:700}
+.miss .e{font-size:15px;margin-top:6px;color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row .btn{flex:1 1 180px}
+@media(max-width:600px){.res{grid-template-columns:1fr;justify-items:center;text-align:center}}
+</style>
+<main class="wrap" id="xmain" aria-live="polite"></main>
+</section>
+
+<script>
+{
+const views=["skills","exam"];
+const route=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"skills";
+ views.forEach(k=>{document.getElementById("v-"+k).hidden=k!==v;document.getElementById("go-"+k).setAttribute("aria-current",k===v?"page":"false")});
+ document.body.dataset.view=v;};
+addEventListener("hashchange",()=>{route();window.scrollTo({top:0})});
+route();
+}
+</script>
 <script>
 {
 const EX="Explains procedure, speaking clearly, slowly, and directly, maintaining face-to-face contact whenever possible";
@@ -220,7 +339,7 @@ function doneBox(pct,msg){
  record(st.mode,pct);
  const nm=nextMode();
  const go=nm?`<button class="btn" data-a="mode" data-to="${nm[0]}">Next: ${nm[1]} →</button>`:st.s<S.length-1?`<button class="btn" data-a="next">Next skill →</button>`:"";
- return `<div class="done"><div class="score">${pct}%</div><p>${esc(msg)} Best so far: ${prog[st.s][st.mode]}%.</p>
+ return `<div class="sdone"><div class="score">${pct}%</div><p>${esc(msg)} Best so far: ${prog[st.s][st.mode]}%.</p>
  <div class="row"><button class="btn alt" data-a="again">Try again</button>${go}</div></div>`;
 }
 
@@ -251,6 +370,7 @@ $("main").addEventListener("click",e=>{
  draw();
 });
 addEventListener("keydown",e=>{
+ if(document.body.dataset.view!=="skills")return;
  if(e.target.closest&&e.target.closest("input,textarea"))return;
  if(e.key==="ArrowRight"&&st.s<S.length-1)setSkill(st.s+1);
  if(e.key==="ArrowLeft"&&st.s>0)setSkill(st.s-1);
@@ -259,6 +379,233 @@ addEventListener("keydown",e=>{
 const boot=d=>{if(d&&S[d.s])st.s=d.s;if(d&&MODES.some(m=>m[0]===d.mode))st.mode=d.mode;chips();tabs();start()};
 window.claude?.hot?.snapshot?.(()=>({s:st.s,mode:st.mode}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+{
+const CAT={ADL:"Activities of daily living",BNS:"Basic nursing skills",RS:"Restorative skills",EMH:"Emotional and mental health",SC:"Spiritual and cultural needs",COM:"Communication",CR:"Client rights",LE:"Legal and ethical behavior",HCT:"Member of the health care team"};
+// [question, [A,B,C,D], correct index, category, explanation, source]
+const P="NNAAP practice packet",C="Credentia sample",X="Practice set";
+const Q=[
+["The nurse aide is using an electric shaver to shave a client when it begins to spark and smoke. Which of the following actions SHOULD the nurse aide take?",["Call the nurse in charge","Finish shaving the client as quickly as possible","Use the roommate’s shaver to finish shaving the client","Unplug the shaver"],3,"BNS","Remove the hazard first. Unplugging stops the electrical danger; then report it and take the shaver out of use.",P],
+["The nurse aide is caring for a client who has right-sided paralysis. The nurse aide SHOULD place the signaling device:",["on the left side of the bed near the client’s hand.","on the right side of the bed near the client’s hand.","under the pillow.","at the foot of the bed."],0,"BNS","Put the call light on the strong (unaffected) side, where the client can actually reach and press it.",P],
+["The nurse aide is preparing to lift a client using proper body mechanics. The nurse aide SHOULD:",["keep both feet close together.","lift with abdominal muscles.","bend knees and keep back straight.","hold the object away from the body."],2,"BNS","Bend at the knees, keep the back straight, and lift with the legs. Keep a wide base of support and hold loads close to the body.",P],
+["The nurse aide is caring for a client who needs to be transferred. The nursing care plan states, “Transfer with mechanical lift.” However, the client is very agitated. To transfer the client, the nurse aide SHOULD:",["lift the client without the mechanical device.","place the client in the lift.","get assistance to move the client.","keep wheels unlocked so the lift can move with the client."],2,"BNS","Follow the care plan, but an agitated client makes a lift transfer unsafe for one person. Get help.",P],
+["The nurse aide is assisting a client with eating. The client begins to choke and turn blue. The nurse aide SHOULD:",["immediately remove the client’s food tray and go find the nurse in charge.","slap the client on the back until the food dislodges.","call for assistance and perform the Heimlich maneuver (abdominal thrust).","give the client a drink of water."],2,"BNS","Turning blue means a complete obstruction. Call for help and give abdominal thrusts; never leave the client.",P],
+["The nurse aide is providing evening care for a client with a full set of dentures. Proper procedure requires that the dentures be placed:",["in the client’s bathroom on the sink.","in tissue on the bedside stand.","under the client’s pillow.","in a denture cup with the client’s name on it."],3,"ADL","A labeled denture cup keeps dentures moist, protected, and from being lost or thrown away.",P],
+["What type of fire can be put out with water?",["Electrical","Grease","Paper","Chemical"],2,"BNS","Water works on ordinary combustibles like paper, wood, and cloth. It spreads grease fires and conducts electricity.",P],
+["The nurse aide is responsible for all of the following fire prevention measures EXCEPT:",["taking cigarettes and matches away from all clients and visitors.","being aware of the locations of fire extinguishers.","reporting all damaged wiring and/or sockets in clients’ rooms.","participating in fire drills."],0,"BNS","Confiscating everyone’s belongings isn’t the aide’s role and violates client rights. Follow facility smoking policy instead.",P],
+["The nurse aide is preparing to help a client walk from the bed to a chair. Which of the following SHOULD the nurse aide put on the client’s feet?",["Socks or stockings only","Cloth-soled slippers","Rubber-soled slippers or shoes","Nothing"],2,"BNS","Non-skid (rubber-soled) footwear prevents slips and falls.",P],
+["The nurse aide understands that the MOST important reason for using soap and water to clean the client’s skin after elimination is to:",["keep the client happy.","prevent soiling of bed linen.","remove feces and urine from the skin.","keep the linen costs down."],2,"ADL","Urine and feces irritate and break down skin. Removing them protects skin integrity and prevents infection.",P],
+["The nurse aide SHOULD refuse to perform a task if the:",["nurse aide has not been trained to do it.","client is difficult to deal with.","nurse aide can find someone else to do it.","nurse aide is at the end of the shift."],0,"HCT","Never perform a task you haven’t been trained for. Tell the nurse.",P],
+["Before helping a client into a bath or shower, the nurse aide should FIRST:",["check the temperature of the water.","shampoo the client’s hair.","soak the client’s feet.","apply lotion or oil to the client’s skin."],0,"ADL","Checking water temperature first prevents burns.",P],
+["When taking a client’s radial pulse, the nurse aide’s fingertips should be placed on the client’s:",["chest.","wrist.","neck.","elbow."],1,"BNS","The radial pulse is on the thumb side of the wrist.",P],
+["The nurse aide reports directly to the:",["nurse supervisor.","physician.","staff development nurse.","administrator."],0,"HCT","Nurse aides work under, and report to, the licensed nurse supervising them.",P],
+["When communicating with the client’s family, the nurse aide SHOULD:",["listen to concerns and offer support.","offer advice about the client’s medical treatment.","get involved in family problems.","share the latest facility gossip."],0,"COM","Listen and support. Medical questions go to the nurse; family problems and gossip are off limits.",P],
+["The nurse aide is making an empty bed and notices that the side rail is broken. The nurse aide SHOULD:",["wait for the next safety check to report the broken side rail.","report the broken side rail immediately.","tie the side rail in the raised position until it is fixed.","warn the client to be careful when getting back into bed."],1,"BNS","Report unsafe equipment right away. Don’t improvise repairs.",P],
+["The nurse aide is caring for a client who becomes incontinent of urine right before dinner. The nurse aide SHOULD:",["take the client to the dinner table and clean up after dinner.","clean the client and take to dinner as soon as possible.","tell the client not to eat until the client has cleaned and changed self.","insist that the client eat dinner in the room."],1,"ADL","Clean the client promptly for comfort, dignity and skin health, then get them to dinner.",P],
+["The nurse aide notices that the client’s radio cord is draped across a chair in order to reach the nearest outlet. The FIRST thing the nurse aide should do is:",["tell the client the radio is a safety hazard and take it away.","unplug the radio and ask the client not to use it.","see if any changes can be made so that the radio can be plugged in safely.","take the radio to the activities room and tell the client to listen to it there."],2,"BNS","Fix the hazard while respecting the client’s right to their belongings.",P],
+["The nurse aide is walking with a client who is confined to a wheelchair when the facility fire alarm system is activated. The client becomes excited from the noise. The nurse aide SHOULD:",["push the wheelchair out of the hallway and carry the client out of the facility.","leave the client to search for help.","comfort the client while moving to a safe place.","lock the client’s wheelchair and check the surrounding area for smoke."],2,"BNS","Stay with the client, reassure them, and move them to safety per the fire plan.",P],
+["The nurse aide notices a client spill water on the floor in the hall. Another client is walking down the hall. The nurse aide SHOULD:",["call the nurse.","clean up the spill.","call housekeeping.","leave the spill."],1,"BNS","Someone is about to walk through it. Clean it up now to prevent a fall.",P],
+["For safety, when leaving a client alone in a room, the nurse aide SHOULD:",["keep the door tightly closed.","place signaling device within client’s reach.","apply a restraint to the client.","leave the bed elevated in highest position."],1,"BNS","The call light must always be within reach, with the bed in its low position.",P],
+["The nurse aide understands that physical restraints may be used:",["to prevent client injury.","when staff is short.","at the family’s request.","at the roommate’s request."],0,"BNS","Restraints are only for client safety, with a nurse’s or doctor’s order. Never for staff convenience.",P],
+["The nurse aide is concerned about a client’s care. Which of the following should the nurse aide speak to FIRST?",["Another nurse aide","The nurse in charge","The Director of Nursing","The Administrator"],1,"HCT","Follow the chain of command. Start with the nurse in charge.",P],
+["The nurse aide is preparing to take a client’s oral temperature. The nurse aide SHOULD:",["place the thermometer in the rectum.","place the thermometer under the arm.","place the thermometer under the tongue.","put lubricant on the thermometer."],2,"BNS","Oral means by mouth: under the tongue, with lips closed.",P],
+["The nurse aide SHOULD understand that pressure ulcers can often be prevented if the client is:",["placed in an incontinence brief.","positioned with a pillow under the head.","dressed in loosely fitting clothing.","turned or repositioned every two hours."],3,"RS","Repositioning at least every 2 hours relieves pressure over bony areas.",P],
+["The nurse aide is caring for a client with hand tremors. The nurse aide SHOULD:",["restrain the hand that has the tremor.","assist the client with the activity of daily living as needed.","tell the client to stop shaking and control the tremors.","do everything for the client."],1,"RS","Help only as needed so the client keeps as much independence as possible.",P],
+["The nurse aide is assisting a client in resolving grievances. The nurse aide should report the grievance to the:",["doctor.","family.","administrator.","nurse in charge."],3,"CR","Grievances go up the chain of command, starting with the nurse in charge.",P],
+["When providing care to a client, the nurse aide SHOULD avoid unnecessary exposure of the client to protect the client’s right to:",["privacy.","confidentiality.","personal choice.","personal hygiene."],0,"CR","Covering the client protects their right to privacy and dignity.",P],
+["The nurse aide SHOULD understand that the female perineum should be cleansed:",["from front to back.","without soap.","with a disinfectant.","from back to front."],0,"ADL","Front to back keeps bacteria from the anal area away from the urethra.",P],
+["When caring for a client from another country, the nurse aide SHOULD:",["be sensitive to the client’s cultural needs.","orient the client to the cultural practices of the facility.","promote group activity participation.","decline to care for the client."],0,"SC","Respect and accommodate the client’s culture.",P],
+["The nurse aide should provide oral hygiene to a client who is unconscious at LEAST every:",["2 hours.","4 hours.","6 hours.","8 hours."],0,"ADL","Unconscious clients often breathe through the mouth, which dries it quickly. Give mouth care at least every 2 hours.",P],
+["The nurse aide is caring for a client who needs assistance getting out of bed to sit in a wheelchair. Which of the following actions by the nurse aide would make this a safe procedure?",["place the bed in the low position","place a pillow on the wheelchair seat","lower both footrest pedals","release the wheel brakes"],0,"BNS","A low bed lets the client’s feet rest flat on the floor. Wheels stay locked and footrests are moved out of the way.",P],
+["A visitor enters the room while the nurse aide is changing the client. How SHOULD the nurse aide respond?",["“Can’t you knock?”","“Hi, come on in.”","“Boy, he was dirty today.”","“Would you please wait in the lobby?”"],3,"COM","Politely protect the client’s privacy and dignity.",P],
+["The client looks forward to playing Bingo each morning. The nurse aide SHOULD:",["tell the client that the nurse aide does not have time to get the client ready for Bingo.","plan the client’s schedule so client is bathed and dressed in time for Bingo.","tell the client the nurse aide forgot about Bingo, but they will go the next day.","ask the client to bathe and dress self."],1,"EMH","Plan care around activities that matter to the client.",P],
+["The nurse aide is caring for a client who is confused and disoriented. The client starts begging to go home. Which of the following would be the BEST action for the nurse aide to take?",["tell the client, “This is your home.”","take the client to the activity room.","ask the client to tell the nurse aide about his/her home.","tell the client, “We will take you home later.”"],2,"EMH","Validate feelings and encourage reminiscing. Don’t argue or make false promises.",P],
+["The nurse aide is caring for the client who is alert and oriented. The client touches the nurse aide inappropriately. Which of the following actions SHOULD the nurse aide take?",["Slap the client’s hand","Step back and ask the client not to do it again","Refuse to care for the client","Warn the client that the behavior may be punished"],1,"EMH","Set a calm, clear boundary, then report the behavior to the nurse.",P],
+["The nurse aide is caring for a client with Alzheimer’s disease who wanders from room to room moving the belongings of other clients to different locations. The other clients, who are alert and oriented, are angry that their things have been moved. The nurse aide SHOULD:",["return the client to the client’s room and close the door.","find the missing articles and return them.","walk with the client to keep from wandering.","assure the other clients that the client with Alzheimer’s disease will not harm them."],1,"EMH","Return the belongings to resolve the other clients’ concern. Shutting the client in a room is an unlawful restraint.",P],
+["Which of the following is a restraint alternative?",["Lap buddy/tray","A sedative","Pain management","A hand mitt"],2,"BNS","Meeting needs like pain relief reduces agitation. Lap trays, sedatives and mitts can all act as restraints.",P],
+["The nurse aide can provide the client with a sense of security by:",["rushing through care.","leaving the room without speaking.","explaining all routines and procedures.","talking to another nurse aide while providing care."],2,"EMH","Knowing what will happen next makes clients feel safe and in control.",P],
+["The nurse aide is caring for a client with a protective device (restraint). The nurse aide SHOULD:",["assess the client once every hour.","assure the protective device is tight.","check the client’s body alignment.","release the protective device once a shift."],2,"BNS","Check alignment and circulation. Restraints are checked often (at least every 15–30 min, per policy) and released at least every 2 hours. Assessing is the nurse’s job.",P],
+["The nurse aide is caring for a client with an ostomy. What should the nurse aide do FIRST when changing the ostomy bag?",["Put on gloves","Wash hands","Explain procedure to client","Wash area around stoma"],2,"BNS","The packet’s keyed answer: explain the procedure first, then wash hands and glove.",P],
+["When giving a back rub to a client the nurse aide SHOULD:",["use circular motion over bony areas.","place the client in the supine position.","use short, light strokes.","warm the lotion in the microwave before applying the lotion on the client."],0,"ADL","This is the packet’s keyed answer. Note: never rub over reddened bony areas; report redness to the nurse.",P],
+["What is the FIRST thing a nurse aide should do when finding a client who is unresponsive?",["Start compressions","Call for help","Close the door","Call family"],1,"BNS","Call for help first so the emergency team and equipment are on the way.",P],
+["When operating a manual bed, the nurse aide SHOULD remember to:",["elevate the client’s head at all times.","lock the wheels when the cranks are folded.","fold cranks under bed.","keep the bed in the neutral position."],2,"BNS","Cranks left out are a tripping hazard. Fold them under the bed.",P],
+["The nurse aide is preparing to provide oral care for a client who is unconscious. The nurse aide SHOULD place the client in which of the following positions?",["Supine","Lateral","Prone","Sims’"],1,"ADL","Side-lying lets fluid drain out of the mouth so the client doesn’t aspirate.",P],
+["The nurse aide should place the soiled linen:",["on the floor.","on the chair.","in the dirty linen container.","on the overbed table."],2,"BNS","Put soiled linen straight into the dirty linen container, held away from your uniform.",P],
+["The nurse aide is caring for a client with diabetes. Which of the following would be BEST for the nurse aide to use when shaving the client?",["a safety razor.","an electric razor.","a disposable razor.","a straight edge razor."],1,"ADL","Diabetics heal slowly and are at risk of infection. An electric razor avoids nicks.",P],
+["The nurse aide is caring for a client who only speaks and understands a foreign language. Which of the following actions SHOULD the nurse aide take?",["Use gestures","Speak slower","Listen and say nothing","Use an interpretation guide"],3,"COM","An interpreter or interpretation guide gives accurate communication.",P],
+["The nurse aide is transferring a client to a different unit. The nurse aide should understand that the MOST important information needed from the nurse is the:",["phone number to the client’s room.","client’s medical diagnosis.","name of the client’s spouse.","name and room number."],3,"HCT","Correct identification and destination come first.",P],
+["The nurse aide SHOULD understand that the main purpose of continuing education is for:",["client safety.","a review of skills.","facility compliance.","the improvement of teamwork."],0,"HCT","Ongoing training keeps care safe and current.",P],
+["Incident reports are written in order to:",["inform the physician.","notify family members.","identify who is at fault.","determine patterns and trends."],3,"LE","Incident reports find patterns so future incidents can be prevented. They are not for blame.",P],
+["The nurse aide SHOULD understand that the button hook and a sock assist devices are both part of what type of nursing care?",["Restorative and rehabilitation","Activities of daily living","Disability and reactivity","Prosthetic mobility"],0,"RS","Assistive devices help clients do more for themselves, which is restorative care.",P],
+["The nurse aide is preparing to ambulate a client who is unsteady. It would be BEST for the nurse aide to use a:",["walker.","gait belt.","quad cane.","wheelchair."],1,"RS","A gait belt lets the aide steady and support the client while walking.",P],
+["The client’s Bill of Rights includes:",["free medical care.","freedom of choice.","access to the medicine cart.","access to the laundry."],1,"CR","Clients have the right to make their own choices about care and daily life.",P],
+["Which of the following statements might strongly support that a client is considering suicide?",["“I think I need to see a psychiatrist.”","“I might as well be dead.”","“I don’t really care.”","“We all have to go sometime.”"],1,"EMH","Statements about wanting to be dead are a warning sign. Report them to the nurse immediately.",P],
+["The nurse aide is caring for client who answers every question by nodding and saying “yes.” Which of the following actions would be appropriate for the nurse aide to take?",["Inform the nurse of the client’s behavior","Ask a family member to translate for the client","Speak to the client with multiple medical terms","Shout at the client when assisting with morning care"],0,"COM","The client may not understand, possibly due to hearing, language or confusion. Report it to the nurse.",P],
+["The nurse aide gave the client the wrong diet. Which of the following actions SHOULD the nurse aide take?",["Report the error immediately to the nurse","Ignore the error and move to the next task","Remove the evidence of the error","Blame another nurse aide for the error"],0,"LE","Report errors right away and honestly. Client safety comes first.",P],
+["The nurse aide is caring for a client who has bilateral hearing aids. The nurse aide understands that if a hearing aid is not in use, it SHOULD:",["be placed in the client’s pocket.","be left turned on.","have the battery removed.","be left on the client’s bedside table."],2,"RS","Turn off the aid or remove the battery to save it, and store the aid in its labeled case.",P],
+["A family member asks the nurse aide what medication the client is receiving. The nurse aide SHOULD:",["allow the family member to read the client’s medication list.","tell the family member what medications are given.","refer the family member to the nurse.","give the family member the client’s chart."],2,"CR","Medication information is confidential and within the nurse’s scope.",P],
+["The nurse aide is caring for a client whose religious beliefs do not allow the client to eat certain foods. The nurse aide SHOULD report this information to the:",["dietician.","other nurse aides.","charge nurse.","client’s family."],2,"SC","Report to the charge nurse, who updates the care plan and dietary orders.",P],
+// Credentia sample questions (no key published on the page; standard answers)
+["Where should the client’s call light always be placed?",["On the bed","Within the client’s reach","On the client’s right side","Over the side rail"],1,"BNS","The call light must always be within reach, on the client’s strong side.",C],
+["Which item helps prevent and treat pressure sores (bedsores)?",["Rubber sheet","Air mattress","Emesis basin","Restraint"],1,"RS","An air mattress spreads out pressure. Rubber sheets trap moisture and heat.",C],
+["When caring for a dying client, the nurse aide should:",["keep the room dark and quiet.","allow the client to talk about their feelings.","change the subject if the client talks about death.","call the client’s clergy for them."],1,"EMH","Let the dying client express feelings and listen. Clergy is called only if the client wants it.",C],
+["What does the abbreviation ADL stand for?",["Ad lib","As doctor likes","Activities of daily living","After daylight"],2,"ADL","ADLs are bathing, dressing, eating, toileting, grooming and moving around.",C],
+["After giving a client a back rub, the nurse aide should always note:",["the time of the last back rub.","any change in the client’s skin.","the client’s weight.","the amount of lotion used."],1,"BNS","Observe and report skin changes such as redness or breakdown.",C],
+["When communicating with a client who has hearing loss, the nurse aide should:",["face the client when speaking.","repeat every statement.","shout so the client can hear.","use a high-pitched voice."],0,"COM","Face the client so they can see your lips and expressions. Speak clearly in a low pitch.",C],
+// Practice set, written from the topics on allhealthcarecareers.com
+["A resident who had a stroke has trouble swallowing. To lower the risk of aspiration, the nurse aide should:",["have the resident lie flat to rest between bites.","keep the resident sitting upright during the meal and for a while afterward.","use a straw so liquids go down faster.","give large bites so the meal is finished quickly."],1,"ADL","Upright positioning during and after meals helps food go down the right way.",X],
+["When providing fingernail care, the nurse aide should:",["cut the nails as short as possible.","file the nails following their natural curve.","push back the cuticles with scissors.","trim a diabetic resident’s toenails."],1,"ADL","Filing along the natural curve avoids injury. Diabetic nail trimming is done by a nurse or podiatrist.",X],
+["Which blood pressure cuff is the correct size?",["One that covers the whole upper arm from shoulder to elbow","One whose bladder is about 40% of the arm’s circumference","Whatever cuff is closest","A smaller cuff, for a more accurate reading"],1,"BNS","A cuff that’s too small reads falsely high; too large reads falsely low.",X],
+["A resident just finished a cup of hot coffee. Before taking an oral temperature, the nurse aide should:",["take it right away.","wait 15 to 30 minutes.","give the resident ice water first.","wait 2 minutes."],1,"BNS","Hot or cold food and drink change the mouth’s temperature. Wait 15–30 minutes.",X],
+["Why is perineal care for a female resident done from front to back?",["It is faster.","It keeps bacteria from the anal area away from the urethra.","It uses less water.","It is more comfortable for the aide."],1,"BNS","Wiping front to back helps prevent urinary tract infections.",X],
+["A resident with influenza is on droplet precautions. When giving close care, the nurse aide should wear:",["no protective equipment for short visits.","a surgical mask and gloves.","a gown only.","an N95 respirator only."],1,"BNS","Droplets travel a short distance; a mask protects your face, and gloves protect your hands.",X],
+["While eating, a resident starts coughing forcefully but can still speak. The nurse aide should:",["give abdominal thrusts right away.","encourage the resident to keep coughing and stay with them.","give the resident water.","slap the resident’s back."],1,"BNS","Coughing and talking means air is moving, so let the cough clear it. Act if the resident can’t breathe or speak.",X],
+["The nurse aide finds a resident on the floor. The resident is awake. The nurse aide should:",["help the resident back to bed.","stay with the resident and call for the nurse.","leave to find the nurse.","lift the resident into a wheelchair."],1,"BNS","Don’t move a resident after a fall until the nurse checks for injuries. Stay and call for help.",X],
+["The main purpose of passive range-of-motion exercises is to:",["build muscle strength.","prevent contractures.","raise blood pressure.","help the resident sleep."],1,"RS","Moving joints through their range keeps them from stiffening and shortening.",X],
+["When walking with a resident who uses a cane, the nurse aide should stand:",["on the resident’s weaker side, slightly behind.","on the resident’s stronger side.","directly in front of the resident.","several feet behind the resident."],0,"RS","The weak side is where the resident is most likely to fall.",X],
+["A resident with dementia keeps asking to see her mother, who died years ago. The nurse aide should:",["remind her that her mother has died.","ignore the request.","redirect her to a pleasant activity or talk about her mother.","tell her that her mother is coming later."],2,"EMH","Redirecting avoids reliving grief and avoids lying. Talking about her mother can comfort her.",X],
+["A resident is dying and the family is at the bedside. The nurse aide should:",["ask the family to leave so care can be done.","avoid going into the room.","offer comfort and ask if they need anything.","tell them it will be over soon."],2,"EMH","Supporting the family is part of end-of-life care.",X],
+["A resident is unusually drowsy today. When reporting this, the nurse aide should:",["tell the nurse “Something is wrong.”","give the nurse specific facts, such as when it started and what was observed.","guess what the cause is.","wait until the end of the shift."],1,"COM","Report objective facts promptly so the nurse can assess.",X],
+["During shift report, the nurse aide doesn’t understand an instruction. The nurse aide should:",["guess what was meant.","ask another nurse aide later.","politely ask the nurse to repeat or explain it.","skip that task."],2,"COM","Clarify instructions before acting on them.",X],
+["To protect a resident’s privacy during a bed bath, the nurse aide should:",["close the door and pull the privacy curtain.","leave the door open for safety.","ask the roommate to look away.","work quickly."],0,"CR","Close the door, pull the curtain, and expose only the part being washed.",X],
+["A resident refuses a bath. The nurse aide should:",["insist the resident bathe.","respect the refusal and report it to the nurse.","tell the resident’s family.","skip the bath and not mention it."],1,"CR","Clients may refuse care. Report it so the nurse can follow up.",X],
+["The nurse aide hears coworkers discussing a resident’s diagnosis in the hallway. The nurse aide should:",["join the conversation.","remind them that resident information is confidential.","ignore it.","tell the resident."],1,"LE","Resident information is shared only with those who need it for care, in private.",X],
+["A family member asks the nurse aide to give the resident an extra pain pill. The nurse aide should:",["give the pill.","explain that nurse aides can’t give medication and tell the nurse.","tell the family to give it.","ignore the request."],1,"LE","Giving medication is outside the aide’s scope. Report the pain to the nurse.",X],
+["A resident won’t eat the meal served because of religious beliefs. The nurse aide should:",["encourage the resident to eat anyway.","remove the tray, tell the nurse, and help get acceptable food.","leave the tray in case the resident changes their mind.","tell the resident to fast."],1,"SC","Respect the resident’s beliefs and make sure they still get a suitable meal.",X],
+["Members of a resident’s family want to help with daily care. The nurse aide should:",["tell them only staff can give care.","explain and show how they can help safely, following facility policy.","let them do everything.","ask them to stay home."],1,"SC","Family involvement can comfort the resident. Guide it so it’s safe.",X]
+].map(([q,o,a,c,e,s],i)=>({id:i,q,o,a,c,e,s,n:s===P?i+1:null}));
+
+const KEY="cna-exam-v1",L="ABCD";
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+let store=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let ex=null,tick=null;
+
+function menu(){
+ ex=null;clearInterval(tick);$("top").hidden=true;
+ const missed=(store.missed||[]).filter(i=>Q[i]);
+ const cats=Object.keys(CAT).map(k=>[k,Q.filter(q=>q.c===k).length]);
+ const max=Math.max(...cats.map(c=>c[1]));
+ $("xmain").innerHTML=`
+ ${store.cur?`<div class="resume"><p><b>Exam in progress.</b> ${store.cur.ans.filter(x=>x!=null).length} of ${store.cur.ids.length} answered.</p><button class="btn" data-a="resume">Resume</button></div>`:""}
+ <p class="lead">${Q.length} questions: the 60-question NNAAP practice packet, plus ${Q.length-60} more on the same topics.</p>
+ <div class="modes">
+  <button class="mode" data-a="full"><span class="ic">60</span><span><h3>Full practice exam</h3><p>The NNAAP packet’s 60 questions, 2-hour timer, graded at the end.</p></span></button>
+  <button class="mode" data-a="quick"><span class="ic">20</span><span><h3>Quick quiz</h3><p>20 random questions from all ${Q.length}, with the answer after each one.</p></span></button>
+  <button class="mode" data-a="study"><span class="ic">${Q.length}</span><span><h3>Study by topic</h3><p>Pick a category below, or all of them. Instant feedback and explanations.</p></span></button>
+  ${missed.length?`<button class="mode" data-a="missed"><span class="ic" style="background:var(--acc)">${missed.length}</span><span><h3>Retry missed questions</h3><p>Everything you’ve answered wrong and not yet gotten right.</p></span></button>`:""}
+ </div>
+ <div class="opts">
+  <select id="cat" aria-label="Category for study mode"><option value="">All categories</option>${cats.map(([k,n])=>`<option value="${k}">${CAT[k]} (${n})</option>`).join("")}</select>
+  <label class="toggle"><input type="checkbox" id="shuf" ${store.shuf!==false?"checked":""}> Shuffle question order</label>
+ </div>
+ <div class="outline"><h3>Questions per category</h3>
+  ${cats.map(([k,n])=>`<div class="orow"><span>${CAT[k]}</span><span class="b"><i style="width:${100*n/max}%"></i></span><span>${n}</span></div>`).join("")}
+ </div>
+ ${store.last?`<p class="small">Last full exam: ${store.last.pct}% (${store.last.right}/${store.last.total}) on ${esc(store.last.date)}.</p>`:""}
+ <p class="small">Sources: 2020 NNAAP Nurse Aide Practice Written Exam packet (questions and answer key), Credentia sample questions, and practice questions written from the topics at allhealthcarecareers.com. The real written exam has 70 questions, 10 of which are unscored.</p>`;
+}
+
+function begin(ids,opt){
+ if(opt.shuffle)ids=shuffle(ids);
+ ex={ids,ans:Array(ids.length).fill(null),flag:[],i:0,mode:opt.mode,instant:opt.instant,end:opt.minutes?Date.now()+opt.minutes*60000:null,title:opt.title};
+ persist();show();
+}
+function persist(){if(ex&&ex.mode==="full"){store.cur=ex;save()}}
+
+function show(){
+ const q=Q[ex.ids[ex.i]],a=ex.ans[ex.i],N=ex.ids.length,lock=ex.instant&&a!=null;
+ $("top").hidden=false;
+ const done=ex.ans.filter(x=>x!=null).length;
+ $("pbar").style.width=100*done/N+"%";
+ $("pnum").textContent=`${ex.i+1}/${N}`;
+ timer();
+ const fl=ex.flag.includes(ex.i);
+ $("xmain").innerHTML=`<div class="qcard">
+  <div class="qmeta"><span class="cat">${CAT[q.c]}</span>${ex.instant?"":`<button class="flag" data-a="flag" aria-pressed="${fl}">${fl?"⚑ Flagged":"⚐ Flag for review"}</button>`}</div>
+  <p class="q">${ex.i+1}. ${esc(q.q)}</p>
+  <div class="ans">${q.o.map((o,k)=>{let cl="";if(lock){if(k===q.a)cl="right";else if(k===a)cl="wrong"}
+   return `<button data-k="${k}" class="${cl}" aria-pressed="${a===k}" ${lock?"disabled":""}><span class="l">${L[k]}</span><span>${esc(o)}</span></button>`}).join("")}</div>
+  ${lock?`<div class="why"><b style="color:${a===q.a?"var(--ok)":"var(--bad)"}">${a===q.a?"Correct":"Not quite. The answer is "+L[q.a]+"."}</b>${esc(q.e)}</div><div class="src">${q.n?`${P}, question ${q.n}`:q.s}</div>`:""}
+ </div>
+ <div class="act">
+  <button class="btn alt" data-a="prev" ${ex.i?"":"disabled"}>← Back</button>
+  ${ex.i<N-1?`<button class="btn" data-a="next" ${ex.instant&&a==null?"disabled":""}>Next →</button>`:`<button class="btn" data-a="finish">${ex.instant?"See results":"Submit exam"}</button>`}
+ </div>
+ ${ex.instant?"":`<div class="grid" aria-label="Jump to question">${ex.ids.map((_,j)=>`<button data-j="${j}" class="${ex.ans[j]!=null?"done":""} ${j===ex.i?"cur":""} ${ex.flag.includes(j)?"fl":""}" aria-label="Question ${j+1}">${j+1}</button>`).join("")}</div>`}`;
+}
+
+function timer(){
+ const t=$("timer");if(!ex||!ex.end){t.textContent="";return}
+ const s=Math.max(0,Math.round((ex.end-Date.now())/1000));
+ t.textContent=`· ${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+ if(s===0)finish(true);
+}
+
+function finish(timeUp){
+ clearInterval(tick);
+ const N=ex.ids.length;let right=0;const per={};
+ const missed=new Set(store.missed||[]);
+ ex.ids.forEach((id,j)=>{const q=Q[id],ok=ex.ans[j]===q.a;if(ok){right++;missed.delete(id)}else if(ex.ans[j]!=null||ex.mode==="full")missed.add(id);
+  const p=per[q.c]||(per[q.c]=[0,0]);p[1]++;if(ok)p[0]++});
+ store.missed=[...missed];
+ const pct=Math.round(100*right/N);
+ if(ex.mode==="full"){store.last={pct,right,total:N,date:new Date().toLocaleDateString()};delete store.cur}
+ save();
+ const wrong=ex.ids.map((id,j)=>[Q[id],ex.ans[j],j]).filter(([q,a])=>a!==q.a);
+ const col=pct>=80?"var(--ok)":pct>=70?"#d99a00":"var(--bad)";
+ $("top").hidden=true;
+ $("xmain").innerHTML=`<div class="res"><div class="ring" style="--p:${pct};--c:${col}"><span>${pct}%</span></div>
+  <div><h2>${timeUp?"Time’s up. ":""}${right} of ${N} correct</h2><p>${esc(ex.title)}${wrong.length?` · ${wrong.length} to review below`:" · perfect score"}</p></div></div>
+ <div class="sec"><h3>By category</h3>${Object.keys(CAT).filter(k=>per[k]).map(k=>{const [r,t]=per[k],p=Math.round(100*r/t);return `<div class="orow"><span>${CAT[k]}</span><span class="b"><i style="width:${p}%;background:${p>=80?"var(--ok)":p>=70?"#d99a00":"var(--bad)"}"></i></span><span>${r}/${t}</span></div>`}).join("")}</div>
+ <div class="row"><button class="btn" data-a="menu">Back to menu</button>${wrong.length?`<button class="btn alt" data-a="retrywrong">Retry these ${wrong.length}</button>`:""}</div>
+ ${wrong.length?`<div class="sec"><h3>Review</h3>${wrong.map(([q,a,j])=>`<div class="miss"><div class="mq">${j+1}. ${esc(q.q)}</div>
+  <div class="y">${a==null?"Not answered":"Your answer: "+L[a]+". "+esc(q.o[a])}</div>
+  <div class="c">Correct: ${L[q.a]}. ${esc(q.o[q.a])}</div><div class="e">${esc(q.e)}</div></div>`).join("")}</div>`:""}`;
+ ex.wrongIds=wrong.map(w=>w[0].id);
+ window.scrollTo({top:0});
+}
+
+$("xmain").addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ const a=t.dataset.a,shuf=$("shuf")?$("shuf").checked:true;
+ if($("shuf")){store.shuf=shuf;save()}
+ if(a==="full"){if(store.cur&&!confirmReplace(t))return;begin(Q.filter(q=>q.s===P).map(q=>q.id),{mode:"full",minutes:120,shuffle:false,title:"Full practice exam"});startTick();return}
+ if(a==="resume"){ex=store.cur;show();startTick();return}
+ if(a==="quick"){begin(shuffle(Q.map(q=>q.id)).slice(0,20),{mode:"quick",instant:true,title:"Quick quiz"});return}
+ if(a==="study"){const c=$("cat").value;begin(Q.filter(q=>!c||q.c===c).map(q=>q.id),{mode:"study",instant:true,shuffle:shuf,title:c?CAT[c]:"All categories"});return}
+ if(a==="missed"){begin(store.missed.filter(i=>Q[i]),{mode:"missed",instant:true,shuffle:shuf,title:"Missed questions"});return}
+ if(a==="menu"){menu();window.scrollTo({top:0});return}
+ if(a==="retrywrong"){begin(ex.wrongIds,{mode:"retry",instant:true,shuffle:shuf,title:"Retry"});return}
+ if(!ex)return;
+ if(t.dataset.k!=null){if(ex.instant&&ex.ans[ex.i]!=null)return;ex.ans[ex.i]=+t.dataset.k;persist();show();return}
+ if(t.dataset.j!=null){ex.i=+t.dataset.j;show();window.scrollTo({top:0});return}
+ if(a==="flag"){const f=ex.flag.indexOf(ex.i);f<0?ex.flag.push(ex.i):ex.flag.splice(f,1);persist();show();return}
+ if(a==="prev"){ex.i--;persist();show();window.scrollTo({top:0});return}
+ if(a==="next"){ex.i++;persist();show();window.scrollTo({top:0});return}
+ if(a==="finish"){
+  const left=ex.ans.filter(x=>x==null).length;
+  if(!ex.instant&&left&&t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent=`${left} unanswered · tap again to submit`;return}
+  finish(false);
+ }
+});
+function confirmReplace(t){if(t.dataset.sure==="1")return true;t.dataset.sure="1";t.querySelector("p").textContent="This replaces your exam in progress. Tap again to start over.";return false}
+function startTick(){clearInterval(tick);tick=setInterval(timer,1000)}
+$("quit").addEventListener("click",()=>{persist();menu();window.scrollTo({top:0})});
+addEventListener("keydown",e=>{
+ if(document.body.dataset.view!=="exam")return;
+ if(!ex||$("top").hidden||e.target.closest("select,input"))return;
+ const k="abcd".indexOf(e.key.toLowerCase());
+ if(k>=0){const b=document.querySelector(`.ans button[data-k="${k}"]`);b&&!b.disabled&&b.click()}
+ if(e.key==="ArrowRight"){const b=document.querySelector('[data-a=next]');b&&!b.disabled&&b.click()}
+ if(e.key==="ArrowLeft"){const b=document.querySelector('[data-a=prev]');b&&!b.disabled&&b.click()}
+});
+menu();
 }
 </script>
 </body>
