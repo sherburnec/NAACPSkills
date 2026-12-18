@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NNAAP skills trainer</title>
+<meta name="claude:search" content="An interactive study tool for memorizing the 23 nurse aide (CNA) skills test procedures step by step. Pick a skill, then read it, quiz yourself on what comes next, put shuffled steps back in order, or pick out the critical steps. Flashcard and drill style, with blue header and coral highlights for critical steps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1622);--card:light-dark(#fff,#13233a);--ink:light-dark(#0f1e2e,#e8eef6);--mute:light-dark(#526477,#9fb1c6);--line:light-dark(#d8e1ec,#25395a);--blue:#134e8a;--deep:light-dark(#0f3d6e,#0a2a4d);--crit:#e4572e;--critbg:light-dark(#fdebe5,#3a1c14);--ok:#1f8a5b;--okbg:light-dark(#e2f4ea,#11301f);--bad:#c4321b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--crit);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--deep);color:#fff;padding:16px 0 4px}
+header h1{font-size:clamp(22px,5vw,40px);font-weight:800}
+header p{margin:4px 0 0;color:#c9daee;font-size:15px}
+.nav{position:sticky;top:0;z-index:5;background:var(--deep);padding:8px 0 10px;box-shadow:0 6px 14px #0003}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scroll-snap-type:x proximity;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;width:44px;height:44px;border-radius:12px;background:#ffffff1a;color:#fff;font-weight:700;position:relative;scroll-snap-align:start}
+.chips button[aria-current=true]{background:#fff;color:var(--deep)}
+.chips button i{position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#ffffff14;border-radius:14px;padding:4px}
+.tabs button{min-height:48px;padding:4px 6px;border-radius:10px;color:#dbe7f5;font-weight:700;font-size:14px;line-height:1.15;display:grid;place-items:center;text-align:center}
+.tabs button small{display:block;font-size:12px;font-weight:400;opacity:.8}
+.tabs button[aria-selected=true]{background:#fff;color:var(--deep)}
+@media(max-width:600px){header p{display:none}}
+</style>
+<header><div class="wrap">
+  <h1>NNAAP skills trainer</h1>
+  <p>Southern California 2023 listing · 23 skills · critical steps in coral</p>
+</div></header>
+<div class="nav"><div class="wrap">
+  <nav class="chips" id="chips" aria-label="Choose a skill"></nav>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</div></div>
+
+<style>
+main.wrap{padding-top:22px;padding-bottom:40px}
+.head h2{font-size:clamp(21px,4.6vw,34px);font-weight:800;max-width:30ch}
+.head .k{display:block;font-size:14px;color:var(--mute);font-family:"Atkinson Hyperlegible",sans-serif;font-weight:700;margin-bottom:2px}
+.meta{color:var(--mute);font-size:15px;margin:6px 0 14px}
+.act{position:sticky;bottom:0;z-index:4;display:flex;gap:8px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);margin-top:8px}
+.act .btn{flex:1}
+.placed{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.placed li{font-size:14px;color:var(--ok);background:var(--okbg);border-radius:8px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.link{color:var(--blue);font-weight:700;font-size:15px;min-height:44px;padding:0 4px;text-decoration:underline}
+:root[data-theme=dark] .link{color:#8fc1ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .link{color:#8fc1ff}}
+.meta b{color:var(--crit)}
+.note{background:var(--critbg);border-radius:10px;padding:10px 14px;font-size:15px;margin-bottom:14px}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.step{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;text-align:start;width:100%}
+.step .n{width:32px;height:32px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:15px}
+.step.crit{border-color:var(--crit)}
+.step.crit .n{background:var(--crit);color:#fff}
+.tag{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--crit)}
+.step.covered .t{filter:blur(6px);user-select:none}
+.step.covered{cursor:pointer}
+.step.hit{border-color:var(--ok);background:var(--okbg)}
+.step.miss{border-color:var(--bad)}
+.step.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.mark{font-size:13px;font-weight:700;margin-top:6px;display:block}
+.flash{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px;min-height:220px;display:grid;align-content:start;gap:12px}
+.flash .prev{color:var(--mute);font-size:15px}
+.flash .q{font-family:Archivo,sans-serif;font-weight:800;font-size:22px}
+.flash .a{font-size:19px;padding:14px;border-radius:12px;background:var(--bg)}
+.flash .a.crit{background:var(--critbg)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.pool{display:grid;gap:8px;margin-top:16px}
+.label{font-weight:700;font-size:15px;color:var(--mute);margin:18px 0 8px}
+.score{font-family:Archivo,sans-serif;font-weight:800;font-size:44px;color:var(--blue)}
+.done{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;margin:14px 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:22px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+@media(max-width:600px){body{font-size:16px}.step{grid-template-columns:30px 1fr;gap:8px;padding:10px 12px;border-radius:12px}.step .n{width:28px;height:28px;font-size:14px}.flash{padding:18px;min-height:0}.flash .q{font-size:20px}.flash .a{font-size:17px}.score{font-size:38px}}
+</style>
+<main class="wrap" id="main" aria-live="polite"></main>
+
+<script>
+{
+const EX="Explains procedure, speaking clearly, slowly, and directly, maintaining face-to-face contact whenever possible";
+const PR="Privacy is provided with a curtain, screen, or door";
+const SIG="Signaling device is within reach and bed is in low position";
+const GL="Removes and disposes of gloves (without contaminating self) into waste container and washes hands";
+const WH="After completing skill, washes hands";
+const WT="Before washing, checks water temperature for safety and comfort and asks client to verify comfort of water";
+const ROM="Moves joint gently, slowly and smoothly through the range of motion, discontinuing exercise if client verbalizes pain.";
+// "!" prefix = critical element step (bold in the listing)
+const S=[
+["Hand hygiene (hand washing)",["Address client by name and introduces self to client by name","Turns on water at sink","Wets hands and wrists thoroughly","Applies soap to hands","!Lathers all surfaces of wrists, hands, and fingers producing friction, for at least 20 (twenty) seconds, keeping hands lower than the elbows and the fingertips down","Cleans fingernails by rubbing fingertips against palms of the opposite hand","!Rinse all surfaces of wrists, hands, and fingers, keeping hands lower than the elbows and the fingertips down","Uses clean, dry paper towel/towels to dry all surfaces of fingers, hands, and wrists starting at fingertips then disposes of paper towel/towels into waste container","Uses clean, dry paper towel/towels to turn off faucet then disposes of paper towel/towels into waste container or uses knee/foot control to turn off faucet","Does not touch inside of sink at any time"]],
+["Applies one knee-high elastic stocking",[EX,PR,"Client is in supine position (lying down in bed) while stocking is applied","Turns stocking inside-out, at least to the heel","Places foot of stocking over toes, foot, and heel","Pulls top of stocking over foot, heel, and leg","Moves foot and leg gently and naturally, avoiding force and over-extension of limb and joints","!Finishes procedure with no twists or wrinkles and heel of stocking, if present, is over heel and opening in toe area (if present) is either over or under toe area; if using a mannequin, candidate may state stocking needs to be wrinkle-free",SIG,"After completing skill, wash hands"]],
+["Assists to ambulate using transfer belt",[EX,PR,"!Before assisting to stand, client is wearing non-skid shoes/footwear","Before assisting to stand, bed is at a safe level","Before assisting to stand, checks and/or locks bed wheels","!Before assisting to stand, client is assisted to sitting position with feet flat on the floor","Before assisting to stand, applies transfer belt securely at the waist over clothing/gown","Before assisting to stand, provides instructions to enable client to assist in standing including prearranged signal to alert client to begin standing","Stands facing client positioning self to ensure safety of candidate and client during transfer. Counts to three (or says other prearranged signal) to alert client to begin standing","On signal, gradually assists client to stand by grasping transfer belt on both sides with an upward grasp (candidate’s hands are in upward position), and maintaining stability of client’s legs by standing knee to knee, or toe to toe with client","Walks slightly behind and to one side of client for a distance of ten (10) feet, while holding onto the belt","Assists client to bed and removes transfer belt",SIG,"After completing skill, wash hands"]],
+["Assists with use of bedpan",[EX,PR,"Before placing bedpan, lowers head of bed","Puts on clean gloves before placing bedpan under client","Places bedpan correctly under client’s buttocks",GL,"After positioning client on bedpan and removing gloves, raises head of bed","Toilet tissue is within reach","Hand wipe is within reach and client is instructed to clean hands with hand wipe when finished","Signaling device within reach and client is asked to signal when finished","Puts on clean gloves before removing bedpan","Head of bed is lowered before bedpan is removed","Ensures client is covered except when placing and removing bedpan","Empties and rinses bedpan and pours rinse into toilet","Places bedpan in designated dirty supply area",GL,SIG]],
+["Cleans upper or lower denture",["Puts on clean gloves before handling denture","Bottom of sink is lined and/or sink is partially filled with water before denture is held over sink","Rinses denture in moderate temperature running water before brushing them","Applies denture toothpaste to toothbrush","Brushes all surfaces of denture","Rinses all surfaces of denture under moderate temperature running water","Rinses denture cup and lid","Places denture in denture cup with moderate temperature water/solution and places lid on cup","Rinses toothbrush and places in designated toothbrush basin/container","Maintains clean technique with placement of toothbrush and denture","Sink liner is removed and disposed of appropriately and/or sink is drained",GL]],
+["Counts and records radial pulse",[EX,"Places fingertips on thumb side of client’s wrist to locate radial pulse","Count beats for one full minute","Signaling device is within reach","Before recording, washes hands","!Records pulse rate within plus or minus 4 beats of evaluator’s reading"]],
+["Counts and records respirations",["Explains procedure (for testing purposes), speaking clearly, slowly, and directly, maintaining face-to-face contact whenever possible","Counts respirations for one full minute","Signaling device is within reach","Before recording, washes hands","!Records respiration rate within plus or minus 2 breaths of evaluator’s reading"]],
+["Donning and removing PPE (gown and gloves)",["Picks up gown and unfolds","Facing the back opening of the gown places arms through each sleeve","Fastens the neck opening","Secures gown at waist making sure that back of clothing is covered by gown (as much as possible)","Puts on gloves","Cuffs of gloves overlap cuffs of gown","!Before removing gown, with one gloved hand, grasps the other glove at the palm, remove glove","!Slips fingers from ungloved hand underneath cuff of remaining glove at wrist, and removes glove turning it inside out as it is removed","Disposes of gloves into designated waste container without contaminating self","After removing gloves, unfastens gown at waist and neck","After removing gloves, removes gown without touching outside of gown","While removing gown, holds gown away from body without touching the floor, turns gown inward and keeps it inside out","Disposes of gown in designated container without contaminating self",WH]],
+["Dresses client with affected (weak) right arm",[EX,PR,"Asks which shirt he/she would like to wear and dresses him/her in shirt of choice","Avoids overexposure of client by ensuring client’s chest is covered","Removes gown from the left (unaffected) side first, then removes gown from the right (affected/weak) side","Before dressing client, disposes of gown into soiled linen container","!Assists to put the right (affected/weak) arm through the right sleeve of the shirt before placing garment on left (unaffected) arm","While putting on shirt, moves body gently and naturally, avoiding force and over-extension of limbs and joints","Finishes with clothing in place",SIG,WH]],
+["Feeds client who cannot feed self",["Explains procedure to client, speaking clearly, slowly, and directly, maintaining face-to-face contact whenever possible","Before feeding, looks at name card on tray and asks client to state name","!Before feeding client, client is in an upright sitting position (75-90 degrees)","Places tray where the food can be easily seen by client","Candidate cleans client’s hands before beginning feeding","Candidate sits in a chair facing client during feeding","Tells client what foods and beverage are on tray","Asks client what he/she would like to eat first","Using spoon, offers client one bite of each type of food on tray, telling client the content of each spoonful","Offers beverage at least once during meal","Candidate asks client if they are ready for next bite of food or sip of beverage","At end of meal, candidate cleans client’s mouth and hands","Removes food tray","Leaves client in upright sitting position (75-90 degrees) with signaling device within client’s reach",WH]],
+["Gives modified bed bath (face and one arm, hand and underarm)",[EX,PR,"Removes gown and places directly in soiled linen container while ensuring client’s chest and lower body is covered","Before washing, checks water temperature for safety and comfort and asks client to verify comfort of water","Puts on clean gloves before washing client","!Beginning with eyes, washes eyes with wet washcloth (no soap), using a different area of the washcloth for each stroke, washing inner aspect to outer aspect then proceeds to wash face","Dries face with dry cloth towel/washcloth","Exposes one arm and places cloth towel underneath arm","Applies soap to wet washcloth","Washes fingers (including fingernails), hand, arm, and underarm keeping rest of body covered","Rinses and dries fingers, hand, arm, and underarm","Moves body gently and naturally, avoiding force and over-extension of limbs and joints","Puts clean gown on client","Empties, rinses, and dries basin","Places basin in designated dirty supply area","Disposes of linen into soiled linen container","Avoids contact between candidate clothing and used linens",GL,SIG]],
+["Measures and records electronic blood pressure",[EX,PR,"Has client assume a comfortable lying or sitting position","Client’s arm is positioned at level of heart with palm up and upper arm is exposed","Selects appropriate cuff size","Feels for brachial artery on inner aspect of arm, at bend of elbow","Places blood pressure cuff snugly on client’s upper arm and sensor/arrow is over the brachial artery site","Turns on the machine and ensures device is functioning. If the machine has different settings for infants, children, and adults, selects the appropriate setting","Pushes start button. If cuff inflates to more than 200 mm Hg then stops machine and uses cuff on client’s other arm","Waits until the blood pressure reading appears on the screen and for the cuff to deflate, then removes the cuff","Signaling device is within reach","Before recording, washes hands","!After obtaining reading using BP cuff, records both systolic and diastolic pressures exactly as displayed on the digital screen"],"State specific, and marked “Skill not tested” on this listing. Don’t substitute it for Skill 23 (manual blood pressure)."],
+["Measures and records urinary output",["Puts on clean gloves before handling bedpan","Pours the contents of the bedpan into measuring container without spilling or splashing urine outside of container","Rinses bedpan and pours rinse into toilet","Measures the amount of urine at eye level with container on flat surface (if between measurement lines, round up to nearest 25 ml/cc)","After measuring urine, empties contents of measuring container into toilet","Rinses measuring container and pours rinse into toilet","Before recording output, removes and disposes of gloves (without contaminating self) into waste container and washes hands","!Records contents of container within plus or minus 25 ml/cc of evaluator’s reading"]],
+["Measures and records weight of ambulatory client",[EX,"Client has non-skid shoes/footwear on before walking to scale","Before client steps on scale, candidate sets scale to zero","Asks client to step on center of scale and obtains client’s weight","Asks client to step off scale","Before recording, washes hands","!Records weight based on indicator on scale. Weight is within plus or minus 2 lbs of evaluator’s reading (If weight recorded in kg weight is within plus or minus 0.9 kg of evaluator’s reading)"]],
+["Performs modified passive range of motion (PROM) for one knee and one ankle",[EX,PR,"Ensures that client is supine in bed and instructs client to inform candidate if pain is experienced during exercise","!While supporting the leg at knee and ankle, bends the knee and then returns leg to client’s normal position (flexion/extension) (AT LEAST 3 TIMES unless pain is verbalized). "+ROM.replace("joint ","joints "),"!While supporting the foot and ankle close to the bed, pushes/pulls foot toward head (dorsiflexion), and pushes/pulls foot down, toes point down (plantar flexion) (AT LEAST 3 TIMES unless pain is verbalized). "+ROM.replace("joint ","joints "),SIG,WH]],
+["Performs modified passive range of motion (PROM) for one shoulder",[EX,PR,"Instructs client to inform candidate if pain experienced during exercise","!While supporting arm at the elbow and at the wrist, raises client’s straightened arm from side position upward toward head to ear level and returns arm down to side of body (flexion/extension) (AT LEAST 3 TIMES unless pain is verbalized). "+ROM,"!While supporting arm at the elbow and at the wrist, moves client’s straightened arm away from the side of body to shoulder level and returns to side of body (abduction/adduction) (AT LEAST 3 TIMES unless pain is verbalized). "+ROM,SIG,WH]],
+["Positions on side",[EX,PR,"Before turning, lowers head of bed","Raises side rail on side to which body will be turned","Candidate assists client to slowly roll onto side toward raised side rail","Places or adjusts pillow under head for support","Candidate repositions arm and shoulder so that client is not lying on arm","Supports top arm with supportive device","Places supportive device behind client’s back","Places supportive device between legs with top knee flexed; knee and ankle supported",SIG,WH]],
+["Provides catheter care for female",[EX,PR,WT,"Puts on clean gloves before washing","Places linen protector under perineal area including buttocks before washing","Exposes area surrounding catheter (only exposing client between hip and knee)","Applies soap to wet washcloth","!While holding catheter at meatus without tugging, cleans at least four inches of catheter from meatus, moving in only one direction, away from meatus, using a clean area of the washcloth for each stroke","!While holding catheter at meatus without tugging, using a clean washcloth, rinses at least four inches of catheter from meatus, moving only in one direction, away from meatus, using a clean area of the washcloth for each stroke","While holding catheter at meatus without tugging, dries at least four inches of catheter moving away from meatus using a dry cloth towel/washcloth","Empties, rinses, and dries basin","Places basin in designated dirty supply area","Disposes of used linen into soiled linen container and disposes of linen protector appropriately","Avoids contact between candidate clothing and used linen",GL,SIG]],
+["Provides foot care on one foot",[EX,PR,WT,"Basin is in a comfortable position for client and on protective barrier","Puts on clean gloves before washing foot","Client’s bare foot is placed into the water","Applies soap to wet washcloth","Lifts foot from water and washes foot (including between the toes)","Foot is rinsed (including between the toes)","Dries foot (including between the toes) with dry cloth towel/washcloth","Applies lotion to top and bottom of foot (excluding between the toes) removing excess with a towel/washcloth","Supports foot and ankle during procedure","Empties, rinses, and dries basin","Places basin in designated dirty supply area","Disposes of used linen into soiled linen container",GL,"Signaling device is within reach"]],
+["Provides mouth care",[EX,PR,"Before providing mouth care, client is in upright sitting position (75-90 degrees)","Puts on clean gloves before cleaning mouth","Places cloth towel across chest before providing mouth care","Secures cup of water and moistens toothbrush","Before cleaning mouth, applies toothpaste to moistened toothbrush","!Cleans mouth (including tongue and all surfaces of teeth), using gentle motions","Maintains clean technique with placement of toothbrush","Candidate holds emesis basin to chin while client rinses mouth","Candidate wipes mouth and removes clothing protector","Disposes of used linen into soiled linen container","Rinses toothbrush and empties, rinses, and dries basin",GL,SIG]],
+["Provides perineal care (peri-care) for female",[EX,PR,WT,"Puts on clean gloves before washing perineal area","Places pad/linen protector under perineal area including buttocks before washing","Exposes perineal area (only exposing between hips and knees)","Applies soap to wet washcloth","!Washes genital area, moving from front to back, while using a clean area of the washcloth for each stroke","!Using clean washcloth, rinses soap from genital area, moving from front to back, while using a clean area of the washcloth for each stroke","Dries genital area moving from front to back with dry cloth towel/washcloth","After washing genital area, turns to side, then washes rectal area moving from front to back using a clean area of washcloth for each stroke","Using clean washcloth, rinses soap from rectal area, moving from front to back, while using a clean area of the washcloth for each stroke","Dries rectal area moving from front to back with dry cloth towel/washcloth","Repositions client","Empties, rinses, and dries basin","Places basin in designated dirty supply area","Disposes of used linen into soiled linen container and disposes of linen protector appropriately","Avoids contact between candidate clothing and used linen",GL,SIG]],
+["Transfers from bed to wheelchair using transfer belt",[EX,PR,"Before assisting to stand, wheelchair is positioned alongside of bed, at head of bed facing foot or foot of bed facing head","Before assisting to stand, footrests are folded up or removed","!Before assisting to stand, locks wheels on wheelchair","Before assisting to stand, bed is at a safe level","Before assisting to stand, checks and/or locks bed wheels","!Before assisting to stand, client is assisted to a sitting position with feet flat on the floor","Before assisting to stand, client is wearing shoes","Before assisting to stand, applies transfer belt securely at the waist over clothing/gown","Before assisting to stand, provides instructions to enable client to assist in transfer including prearranged signal to alert when to begin standing","Stands facing client positioning self to ensure safety of candidate and client during transfer. Counts to three (or says other prearranged signal) to alert client to begin standing","On signal, gradually assists client to stand by grasping transfer belt on both sides with an upward grasp (candidate’s hands are in upward position) and maintaining stability of client’s legs by standing knee to knee, or toe to toe with the client","Assists client to turn to stand in front of wheelchair with back of client’s legs against wheelchair","Lowers client into wheelchair","Positions client with hips touching back of wheelchair and transfer belt is removed","Positions feet on footrests","Signaling device is within reach",WH]],
+["Measures and records manual blood pressure",[EX,"Before using stethoscope, wipes bell/diaphragm and earpieces of stethoscope with alcohol","Client’s arm is positioned with palm up and upper arm is exposed","Feels for brachial artery on inner aspect of arm, at bend of elbow","Places blood pressure cuff snugly on client’s upper arm, with sensor/arrow over brachial artery site","Earpieces of stethoscope are in ears and bell/diaphragm is over brachial artery site","Candidate inflates cuff between 160 mm Hg to 180 mm Hg. If beat heard immediately upon cuff deflation, completely deflate cuff. Re-inflate cuff to no more than 200 mm Hg","Deflates cuff slowly and notes the first sound (systolic reading), and last sound (diastolic reading) (If rounding needed, measurements are rounded UP to the nearest 2 mm of mercury)","Removes cuff","Signaling device is within reach","Before recording, washes hands","!After obtaining reading using BP cuff and stethoscope, records both systolic and diastolic pressures each within plus or minus 8 mm of evaluator’s reading"],"State specific. Don’t substitute it for Skill 12 (electronic blood pressure)."]
+].map(([t,st,note],i)=>({n:i+1,t,note,steps:st.map(s=>({c:s[0]==="!",x:s[0]==="!"?s.slice(1):s}))}));
+
+const MODES=[["read","Read"],["crit","Spot critical"],["order","Put in order"],["recall","What’s next?"]];
+const KEY="nnaap-trainer-v1";
+let prog={};try{prog=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let st={s:0,mode:"read"},run={};
+function best(s){const p=prog[s]||{};const v=["recall","order","crit"].map(k=>p[k]).filter(x=>x!=null);return v.length?Math.min(...v):null}
+function dot(v){return v==null?"transparent":v>=90?"#3ddc97":v>=60?"#ffc145":"#ff7a59"}
+function record(k,pct){const p=prog[st.s]||(prog[st.s]={});p[k]=Math.max(p[k]||0,pct);save();chips()}
+
+function chips(){
+ $("chips").innerHTML=S.map((k,i)=>`<button data-s="${i}" aria-current="${i===st.s}" title="${esc(k.t)}" aria-label="Skill ${k.n}: ${esc(k.t)}">${k.n}<i style="background:${dot(best(i))}"></i></button>`).join("");
+}
+function tabs(){
+ $("tabs").innerHTML=MODES.map(([k,l],i)=>`<button role="tab" data-m="${k}" aria-selected="${k===st.mode}"><span><small>Step ${i+1}</small>${l}</span></button>`).join("");
+}
+function setMode(m){st.mode=m;tabs();start();window.scrollTo({top:0})}
+function nextMode(){const i=MODES.findIndex(m=>m[0]===st.mode);return MODES[i+1]}
+function head(){
+ const k=S[st.s],c=k.steps.filter(x=>x.c).length;
+ return `<div class="head"><h2><span class="k">Skill ${k.n} of ${S.length}</span>${esc(k.t)}</h2></div>
+ <p class="meta">${k.steps.length} steps · <b>${c} critical</b>${c?"":" (none bolded on the listing)"}</p>
+ ${k.note?`<div class="note">${esc(k.note)}</div>`:""}`;
+}
+function stepHTML(x,i,cls="",extra=""){
+ return `<button class="step ${x.c?"crit":""} ${cls}" data-i="${i}"><span class="n">${i+1}</span><span><span class="t">${esc(x.x)}</span>${x.c?'<span class="tag">Critical step</span>':""}${extra}</span></button>`;
+}
+
+function start(){
+ const k=S[st.s],N=k.steps.length;
+ if(st.mode==="read") run={cover:false,open:new Set()};
+ if(st.mode==="recall") run={i:0,shown:false,right:0,done:false};
+ if(st.mode==="order") run={placed:0,err:0,pool:shuffle(k.steps.map((x,i)=>i)),bad:-1};
+ if(st.mode==="crit") run={sel:new Set(),checked:false};
+ draw();
+}
+
+function draw(){
+ const k=S[st.s],N=k.steps.length,nm=nextMode();let h=head();
+ if(st.mode==="read"){
+  h+=`${run.cover?'<p class="meta">Say each step out loud, then tap it to check.</p>':""}
+  <ol class="steps">${k.steps.map((x,i)=>`<li>${stepHTML(x,i,run.cover&&!run.open.has(i)?"covered":"")}</li>`).join("")}</ol>
+  <div class="row"><button class="link" data-a="rand">Jump to a random skill</button></div>
+  <div class="act"><button class="btn alt" data-a="cover">${run.cover?"Uncover all":"Cover steps"}</button><button class="btn" data-a="mode" data-to="${nm[0]}">Next: ${nm[1]} →</button></div>`;
+ }
+ if(st.mode==="recall"){
+  if(run.done){h+=doneBox(Math.round(100*run.right/N),`You knew ${run.right} of ${N} steps.`)}
+  else{
+   const x=k.steps[run.i],prev=run.i?k.steps[run.i-1].x:"(start of skill)";
+   h+=`<div class="bar"><i style="width:${100*run.i/N}%"></i></div>
+   <div class="flash"><div class="prev">After: ${esc(prev)}</div>
+   <div class="q">What is step ${run.i+1} of ${N}?</div>
+   ${run.shown?`<div class="a ${x.c?"crit":""}">${esc(x.x)}${x.c?'<span class="tag" style="display:block">Critical step</span>':""}</div>`:""}
+   </div>
+   <div class="act">${run.shown?`<button class="btn bad" data-a="missed">I missed it</button><button class="btn ok" data-a="knew">I knew it</button>`:`<button class="btn" data-a="show">Show answer</button>`}</div>`;
+  }
+ }
+ if(st.mode==="order"){
+  if(run.placed===N){h+=doneBox(Math.max(0,Math.round(100*(N-run.err)/N)),`${run.err} wrong tap${run.err===1?"":"s"} across ${N} steps.`)}
+  else{
+   const from=Math.max(0,run.placed-2);
+   h+=`<div class="bar"><i style="width:${100*run.placed/N}%"></i></div>
+   <p class="meta">${run.placed} of ${N} placed · wrong taps: ${run.err}</p>
+   ${run.placed?`<ol class="placed">${from?`<li>✓ Steps 1–${from} in place</li>`:""}${k.steps.slice(from,run.placed).map((x,j)=>`<li>✓ ${from+j+1}. ${esc(x.x)}</li>`).join("")}</ol>`:""}
+   <div class="label">Tap step ${run.placed+1}</div>
+   <div class="pool">${run.pool.map(i=>`<button class="step ${i===run.bad?"miss shake":""}" data-p="${i}"><span class="n">?</span><span class="t">${esc(k.steps[i].x)}</span></button>`).join("")}</div>`;
+  }
+ }
+ if(st.mode==="crit"){
+  const c=k.steps.filter(x=>x.c).length;
+  if(run.checked){
+   let ok=0;k.steps.forEach((x,i)=>{if(x.c===run.sel.has(i))ok++});
+   const pct=Math.round(100*ok/N);
+   h+=doneBox(pct,`${ok} of ${N} steps classified correctly. This skill has ${c} critical step${c===1?"":"s"}.`);
+   h+=`<ol class="steps">${k.steps.map((x,i)=>{const s=run.sel.has(i);const m=x.c&&s?"✓ Critical, you got it":x.c?"✗ Critical, you missed it":s?"✗ Not critical":"";return `<li>${stepHTML(x,i,x.c===s?(s?"hit":""):"miss",m?`<span class="mark" style="color:${x.c===s?"var(--ok)":"var(--bad)"}">${m}</span>`:"")}</li>`}).join("")}</ol>`;
+  }else{
+   h+=`<p class="meta">Tap every step you think is a critical element step, then check.</p>
+   <ol class="steps">${k.steps.map((x,i)=>`<li><button class="step ${run.sel.has(i)?"crit":""}" data-c="${i}" aria-pressed="${run.sel.has(i)}"><span class="n">${i+1}</span><span class="t">${esc(x.x)}</span></button></li>`).join("")}</ol>
+   <div class="act"><button class="btn" data-a="check">Check my picks (${run.sel.size})</button></div>`;
+  }
+ }
+ h+=`<div class="legend"><span style="--c:#3ddc97">Best score 90%+</span><span style="--c:#ffc145">60–89%</span><span style="--c:#ff7a59">Under 60%</span></div>`;
+ $("main").innerHTML=h;
+}
+function doneBox(pct,msg){
+ record(st.mode,pct);
+ const nm=nextMode();
+ const go=nm?`<button class="btn" data-a="mode" data-to="${nm[0]}">Next: ${nm[1]} →</button>`:st.s<S.length-1?`<button class="btn" data-a="next">Next skill →</button>`:"";
+ return `<div class="done"><div class="score">${pct}%</div><p>${esc(msg)} Best so far: ${prog[st.s][st.mode]}%.</p>
+ <div class="row"><button class="btn alt" data-a="again">Try again</button>${go}</div></div>`;
+}
+
+function setSkill(i,fresh){st.s=i;if(fresh)st.mode="read";chips();tabs();start();const b=$("chips").children[i];b&&b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});window.scrollTo({top:0})}
+
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)setSkill(+b.dataset.s)});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)setMode(b.dataset.m)});
+$("main").addEventListener("click",e=>{
+ const k=S[st.s],t=e.target.closest("button");if(!t)return;
+ const a=t.dataset.a;
+ if(a==="cover"){run.cover=!run.cover;run.open=new Set()}
+ else if(a==="rand"){setSkill(Math.floor(Math.random()*S.length));return}
+ else if(a==="show")run.shown=true;
+ else if(a==="knew"||a==="missed"){if(a==="knew")run.right++;run.i++;run.shown=false;if(run.i>=k.steps.length)run.done=true}
+ else if(a==="again"){start();return}
+ else if(a==="next"){setSkill(st.s+1,true);return}
+ else if(a==="mode"){setMode(t.dataset.to);return}
+ else if(a==="check")run.checked=true;
+ else if(t.dataset.c!=null){const i=+t.dataset.c;run.sel.has(i)?run.sel.delete(i):run.sel.add(i)}
+ else if(t.dataset.p!=null){
+  const i=+t.dataset.p,want=k.steps[run.placed].x;
+  if(k.steps[i].x===want){run.pool=run.pool.filter(p=>p!==i);
+   run.placed++;run.bad=-1}
+  else{run.err++;run.bad=i}
+ }
+ else if(st.mode==="read"&&run.cover&&t.dataset.i!=null){run.open.add(+t.dataset.i)}
+ else return;
+ draw();
+});
+addEventListener("keydown",e=>{
+ if(e.target.closest&&e.target.closest("input,textarea"))return;
+ if(e.key==="ArrowRight"&&st.s<S.length-1)setSkill(st.s+1);
+ if(e.key==="ArrowLeft"&&st.s>0)setSkill(st.s-1);
+});
+
+const boot=d=>{if(d&&S[d.s])st.s=d.s;if(d&&MODES.some(m=>m[0]===d.mode))st.mode=d.mode;chips();tabs();start()};
+window.claude?.hot?.snapshot?.(()=>({s:st.s,mode:st.mode}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
