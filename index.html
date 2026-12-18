@@ -46,7 +46,7 @@ header p{margin:4px 0 0;color:#c9daee;font-size:15px}
 .chips button{flex:none;width:44px;height:44px;border-radius:12px;background:#ffffff1a;color:#fff;font-weight:700;position:relative;scroll-snap-align:start}
 .chips button[aria-current=true]{background:#fff;color:var(--deep)}
 .chips button i{position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#ffffff14;border-radius:14px;padding:4px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#ffffff14;border-radius:14px;padding:4px}
 .tabs button{min-height:48px;padding:4px 6px;border-radius:10px;color:#dbe7f5;font-weight:700;font-size:14px;line-height:1.15;display:grid;place-items:center;text-align:center}
 .tabs button small{display:block;font-size:12px;font-weight:400;opacity:.8}
 .tabs button[aria-selected=true]{background:#fff;color:var(--deep)}
@@ -248,7 +248,7 @@ const S=[
 ["Measures and records manual blood pressure",[EX,"Before using stethoscope, wipes bell/diaphragm and earpieces of stethoscope with alcohol","Client’s arm is positioned with palm up and upper arm is exposed","Feels for brachial artery on inner aspect of arm, at bend of elbow","Places blood pressure cuff snugly on client’s upper arm, with sensor/arrow over brachial artery site","Earpieces of stethoscope are in ears and bell/diaphragm is over brachial artery site","Candidate inflates cuff between 160 mm Hg to 180 mm Hg. If beat heard immediately upon cuff deflation, completely deflate cuff. Re-inflate cuff to no more than 200 mm Hg","Deflates cuff slowly and notes the first sound (systolic reading), and last sound (diastolic reading) (If rounding needed, measurements are rounded UP to the nearest 2 mm of mercury)","Removes cuff","Signaling device is within reach","Before recording, washes hands","!After obtaining reading using BP cuff and stethoscope, records both systolic and diastolic pressures each within plus or minus 8 mm of evaluator’s reading"],"State specific. Don’t substitute it for Skill 12 (electronic blood pressure)."]
 ].map(([t,st,note],i)=>({n:i+1,t,note,steps:st.map(s=>({c:s[0]==="!",x:s[0]==="!"?s.slice(1):s}))}));
 
-const MODES=[["read","Read"],["crit","Spot critical"],["order","Put in order"],["recall","What’s next?"]];
+const MODES=[["read","Read"],["order","Put in order"],["recall","What’s next?"]];
 const KEY="nnaap-trainer-v1";
 let prog={};try{prog=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
@@ -257,7 +257,7 @@ const $=id=>document.getElementById(id);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 let st={s:0,mode:"read"},run={};
-function best(s){const p=prog[s]||{};const v=["recall","order","crit"].map(k=>p[k]).filter(x=>x!=null);return v.length?Math.min(...v):null}
+function best(s){const p=prog[s]||{};const v=["recall","order"].map(k=>p[k]).filter(x=>x!=null);return v.length?Math.min(...v):null}
 function dot(v){return v==null?"transparent":v>=90?"#3ddc97":v>=60?"#ffc145":"#ff7a59"}
 function record(k,pct){const p=prog[st.s]||(prog[st.s]={});p[k]=Math.max(p[k]||0,pct);save();chips()}
 
@@ -284,7 +284,6 @@ function start(){
  if(st.mode==="read") run={cover:false,open:new Set()};
  if(st.mode==="recall") run={i:0,shown:false,right:0,done:false};
  if(st.mode==="order") run={placed:0,err:0,pool:shuffle(k.steps.map((x,i)=>i)),bad:-1};
- if(st.mode==="crit") run={sel:new Set(),checked:false};
  draw();
 }
 
@@ -319,19 +318,6 @@ function draw(){
    <div class="pool">${run.pool.map(i=>`<button class="step ${i===run.bad?"miss shake":""}" data-p="${i}"><span class="n">?</span><span class="t">${esc(k.steps[i].x)}</span></button>`).join("")}</div>`;
   }
  }
- if(st.mode==="crit"){
-  const c=k.steps.filter(x=>x.c).length;
-  if(run.checked){
-   let ok=0;k.steps.forEach((x,i)=>{if(x.c===run.sel.has(i))ok++});
-   const pct=Math.round(100*ok/N);
-   h+=doneBox(pct,`${ok} of ${N} steps classified correctly. This skill has ${c} critical step${c===1?"":"s"}.`);
-   h+=`<ol class="steps">${k.steps.map((x,i)=>{const s=run.sel.has(i);const m=x.c&&s?"✓ Critical, you got it":x.c?"✗ Critical, you missed it":s?"✗ Not critical":"";return `<li>${stepHTML(x,i,x.c===s?(s?"hit":""):"miss",m?`<span class="mark" style="color:${x.c===s?"var(--ok)":"var(--bad)"}">${m}</span>`:"")}</li>`}).join("")}</ol>`;
-  }else{
-   h+=`<p class="meta">Tap every step you think is a critical element step, then check.</p>
-   <ol class="steps">${k.steps.map((x,i)=>`<li><button class="step ${run.sel.has(i)?"crit":""}" data-c="${i}" aria-pressed="${run.sel.has(i)}"><span class="n">${i+1}</span><span class="t">${esc(x.x)}</span></button></li>`).join("")}</ol>
-   <div class="act"><button class="btn" data-a="check">Check my picks (${run.sel.size})</button></div>`;
-  }
- }
  h+=`<div class="legend"><span style="--c:#3ddc97">Best score 90%+</span><span style="--c:#ffc145">60–89%</span><span style="--c:#ff7a59">Under 60%</span></div>`;
  $("main").innerHTML=h;
 }
@@ -357,8 +343,6 @@ $("main").addEventListener("click",e=>{
  else if(a==="again"){start();return}
  else if(a==="next"){setSkill(st.s+1,true);return}
  else if(a==="mode"){setMode(t.dataset.to);return}
- else if(a==="check")run.checked=true;
- else if(t.dataset.c!=null){const i=+t.dataset.c;run.sel.has(i)?run.sel.delete(i):run.sel.add(i)}
  else if(t.dataset.p!=null){
   const i=+t.dataset.p,want=k.steps[run.placed].x;
   if(k.steps[i].x===want){run.pool=run.pool.filter(p=>p!==i);
